@@ -248,7 +248,11 @@ export function FloatingProvider({
             referenceOverflowThreshold: padding,
             onFallbackChange(fallback) {
               if (!fallback) return
-              let parent = context.elements.floating
+              // Read the panel through the stable `refs` object, not `context`: a closure here
+              // shares its scope with the `size` middleware's `apply`, and floating-ui keeps the
+              // middleware alive. Capturing `context` would retain the previous render's
+              // `update` and its middleware, growing a chain of closed panels on every open.
+              let parent = refs.floating.current
               if (!parent) return
               let scrollPaddingBottom =
                 parseFloat(getComputedStyle(parent!).scrollPaddingBottom) || 0
@@ -260,7 +264,7 @@ export function FloatingProvider({
               let elementHeight = 0
               let elementAmountVisible = 0
 
-              for (let child of context.elements.floating?.childNodes ?? []) {
+              for (let child of parent.childNodes) {
                 if (DOM.isHTMLElement(child)) {
                   let childTop = child.offsetTop
                   // It can be that the child is fully visible, but we also want to keep the scroll
