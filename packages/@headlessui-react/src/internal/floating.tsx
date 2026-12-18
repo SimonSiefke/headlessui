@@ -248,7 +248,7 @@ export function FloatingProvider({
             referenceOverflowThreshold: padding,
             onFallbackChange(fallback) {
               if (!fallback) return
-              let parent = context.elements.floating
+              let parent = refs.floating.current
               if (!parent) return
               let scrollPaddingBottom =
                 parseFloat(getComputedStyle(parent!).scrollPaddingBottom) || 0
@@ -260,7 +260,7 @@ export function FloatingProvider({
               let elementHeight = 0
               let elementAmountVisible = 0
 
-              for (let child of context.elements.floating?.childNodes ?? []) {
+              for (let child of parent.childNodes) {
                 if (DOM.isHTMLElement(child)) {
                   let childTop = child.offsetTop
                   // It can be that the child is fully visible, but we also want to keep the scroll
